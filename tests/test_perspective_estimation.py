@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 import pytest
+from array_type import FloatArray
 
 from projective import (
     AffineMatrix,
@@ -12,7 +13,6 @@ from projective import (
     PerspectiveMatrix,
     PerspectiveTransformationMethod,
 )
-from projective.types import FloatArray
 
 _MATRIX_TOLERANCE: float = 1e-4
 

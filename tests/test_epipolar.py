@@ -6,9 +6,9 @@ from dataclasses import dataclass
 
 import numpy as np
 import pytest
+from array_type import FloatArray
 
 from projective import EssentialMatrix, FundamentalMatrix
-from projective.types import FloatArray
 
 _EPIPOLAR_TOLERANCE: float = 1e-3
 

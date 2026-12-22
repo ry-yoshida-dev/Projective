@@ -4,11 +4,12 @@ from dataclasses import dataclass
 from typing import cast
 
 import cv2
+from array_type import FloatArray
 from opencv_utility import OpenCVOutlierFilteringFlag
 
 from .estimation_error import EstimationError
 from .read_only import read_only_copy
-from .types import FloatArray, MaskArray
+from .types import MaskArray
 
 
 @dataclass(frozen=True)

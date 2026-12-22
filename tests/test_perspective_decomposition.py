@@ -6,9 +6,9 @@ import math
 
 import numpy as np
 import pytest
+from array_type import FloatArray
 
 from projective import AffineMatrix, HomographyMatrix
-from projective.types import FloatArray
 
 _TOLERANCE: float = 1e-12
 

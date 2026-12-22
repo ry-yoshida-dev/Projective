@@ -10,10 +10,9 @@ authors = [
 ]
 description = "Utilities for projective geometry: epipolar constraints and 2D perspective transforms (affine / homography)."
 readme = "src/projective/README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.12"
 classifiers = [
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
@@ -21,10 +20,11 @@ classifiers = [
     "Operating System :: OS Independent",
 ]
 dependencies = [
-    "numpy>=1.26",
+    "numpy>=2.2",
     "opencv-contrib-python>=4.5.1",
     "opencv-utility @ git+https://github.com/ry-yoshida-dev/OpenCVUtility.git",
     "typing-extensions>=4.4",
+    "array-type @ git+https://github.com/ry-yoshida-dev/ArrayType.git@9000dfb88da405c2bff976895afdfff6a76096b4",
 ]
 
 [project.urls]
@@ -63,7 +63,7 @@ exclude-newer = "7 days"
 reportImportCycles = false
 
 [tool.ruff]
-target-version = "py311"
+target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B", "D"]

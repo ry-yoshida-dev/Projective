@@ -1,4 +1,5 @@
-from ..types import FloatArray
+from array_type import FloatArray
+
 from .matrix import PerspectiveMatrix
 from .method import PerspectiveTransformationMethod
 

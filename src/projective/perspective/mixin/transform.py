@@ -6,8 +6,7 @@ from functools import cached_property
 from typing import Self, cast
 
 import numpy as np
-
-from ...types import FloatArray
+from array_type import FloatArray
 
 
 class PerspectiveTransformMixin(ABC):

@@ -4,10 +4,11 @@ from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING, ClassVar, Self
 
 import numpy as np
+from array_type import FloatArray
 from opencv_utility import OpenCVOutlierFilteringFlag
 
 from ...estimation_error import EstimationError
-from ...types import FloatArray, MaskArray
+from ...types import MaskArray
 from ..method import PerspectiveTransformationMethod
 from .transform import PerspectiveTransformMixin
 

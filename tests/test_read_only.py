@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 import pytest
+from array_type import FloatArray
 
 from projective import (
     AffineMatrix,
@@ -11,7 +12,6 @@ from projective import (
     FundamentalMatrix,
     HomographyMatrix,
 )
-from projective.types import FloatArray
 
 _MatrixClass = (
     type[AffineMatrix]

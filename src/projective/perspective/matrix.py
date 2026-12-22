@@ -3,13 +3,12 @@ from __future__ import annotations
 import math
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
-from typing import ClassVar, Self
+from typing import ClassVar, Self, override
 
 import numpy as np
-from typing_extensions import override
+from array_type import FloatArray
 
 from ..read_only import read_only_copy
-from ..types import FloatArray
 from .method import PerspectiveTransformationMethod
 from .mixin import PerspectiveFactoryMixin, PerspectiveProjectiveMixin
 

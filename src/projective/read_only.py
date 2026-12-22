@@ -1,8 +1,7 @@
 from __future__ import annotations
 
 import numpy as np
-
-from .types import FloatArray
+from array_type import FloatArray
 
 
 def read_only_copy(array: FloatArray) -> FloatArray:

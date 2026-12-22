@@ -1,12 +1,12 @@
 from __future__ import annotations
 
-from typing import ClassVar, Self, cast
+from typing import ClassVar, Self, cast, override
 
 import cv2
+from array_type import FloatArray
 from opencv_utility import OpenCVOutlierFilteringFlag
-from typing_extensions import override
 
-from ...types import FloatArray, MaskArray
+from ...types import MaskArray
 from ..matrix import PerspectiveMatrix
 from ..method import PerspectiveTransformationMethod
 

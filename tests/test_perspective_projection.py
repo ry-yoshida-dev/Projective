@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import numpy as np
 import pytest
+from array_type import FloatArray
 
 from projective import AffineMatrix, HomographyMatrix, PerspectiveMatrix
-from projective.types import FloatArray
 
 _POINT_TOLERANCE: float = 1e-10
 

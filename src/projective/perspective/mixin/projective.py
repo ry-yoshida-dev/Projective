@@ -3,8 +3,8 @@ from __future__ import annotations
 from abc import ABC
 
 import numpy as np
+from array_type import FloatArray
 
-from ...types import FloatArray
 from .transform import PerspectiveTransformMixin
 
 
