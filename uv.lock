@@ -7,7 +7,7 @@ resolution-markers = [
 ]
 
 [options]
-exclude-newer = "2026-12-15T02:40:50.189362Z"
+exclude-newer = "2026-12-15T03:32:15.000721Z"
 exclude-newer-span = "P7D"
 
 [[package]]
@@ -428,7 +428,6 @@ dependencies = [
     { name = "numpy" },
     { name = "opencv-contrib-python" },
     { name = "opencv-utility" },
-    { name = "typing-extensions" },
 ]
 
 [package.dev-dependencies]
@@ -445,7 +444,6 @@ requires-dist = [
     { name = "numpy", specifier = ">=2.2" },
     { name = "opencv-contrib-python", specifier = ">=4.5.1" },
     { name = "opencv-utility", git = "https://github.com/ry-yoshida-dev/OpenCVUtility.git" },
-    { name = "typing-extensions", specifier = ">=4.4" },
 ]
 
 [package.metadata.requires-dev]

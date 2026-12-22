@@ -23,7 +23,6 @@ dependencies = [
     "numpy>=2.2",
     "opencv-contrib-python>=4.5.1",
     "opencv-utility @ git+https://github.com/ry-yoshida-dev/OpenCVUtility.git",
-    "typing-extensions>=4.4",
     "array-type @ git+https://github.com/ry-yoshida-dev/ArrayType.git@9000dfb88da405c2bff976895afdfff6a76096b4",
 ]
 
