@@ -10,10 +10,14 @@ resolution-markers = [
 exclude-newer = "0001-01-01T00:00:00Z" # This has no effect and is included for backwards compatibility when using relative exclude-newer values.
 exclude-newer-span = "P7D"
 
+[options.exclude-newer-package]
+opencv-utility = false
+array-type = false
+
 [[package]]
 name = "array-type"
 version = "0.1.0"
-source = { git = "https://github.com/ry-yoshida-dev/ArrayType.git?rev=main#9000dfb88da405c2bff976895afdfff6a76096b4" }
+source = { git = "https://github.com/ry-yoshida-dev/ArrayType.git?rev=v0.1.0#619a0297515cc297cee72c45f70ea758f739c52c" }
 dependencies = [
     { name = "numpy" },
 ]
@@ -387,7 +391,7 @@ wheels = [
 [[package]]
 name = "opencv-utility"
 version = "0.0.1"
-source = { git = "https://github.com/ry-yoshida-dev/OpenCVUtility.git?rev=main#3babcda582948d2f64ad6b973c4ab8bb9fbaedc6" }
+source = { git = "https://github.com/ry-yoshida-dev/OpenCVUtility.git?rev=v0.0.1#2a7a152faada0c678ec3eb05d655f3c3019de242" }
 dependencies = [
     { name = "opencv-contrib-python" },
 ]
@@ -421,7 +425,7 @@ wheels = [
 
 [[package]]
 name = "projective"
-version = "0.0.1"
+version = "0.0.2"
 source = { editable = "." }
 dependencies = [
     { name = "array-type" },
@@ -440,10 +444,10 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "array-type", git = "https://github.com/ry-yoshida-dev/ArrayType.git?rev=main" },
+    { name = "array-type", git = "https://github.com/ry-yoshida-dev/ArrayType.git?rev=v0.1.0" },
     { name = "numpy", specifier = ">=2.2" },
     { name = "opencv-contrib-python", specifier = ">=4.5.1" },
-    { name = "opencv-utility", git = "https://github.com/ry-yoshida-dev/OpenCVUtility.git?rev=main" },
+    { name = "opencv-utility", git = "https://github.com/ry-yoshida-dev/OpenCVUtility.git?rev=v0.0.1" },
 ]
 
 [package.metadata.requires-dev]
