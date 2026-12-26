@@ -7,10 +7,11 @@ resolution-markers = [
 ]
 
 [options]
-exclude-newer = "2026-12-19T12:12:11.570216Z"
+exclude-newer = "2026-12-19T12:29:57.784874Z"
 exclude-newer-span = "P7D"
 
 [options.exclude-newer-package]
+opencv-utility = false
 array-type = false
 
 [[package]]
@@ -394,9 +395,13 @@ wheels = [
 [[package]]
 name = "opencv-utility"
 version = "0.0.1"
-source = { git = "https://github.com/ry-yoshida-dev/OpenCVUtility.git#3babcda582948d2f64ad6b973c4ab8bb9fbaedc6" }
+source = { registry = "https://ry-yoshida-dev.github.io/python-index/simple/" }
 dependencies = [
     { name = "opencv-contrib-python" },
+]
+sdist = { url = "https://github.com/ry-yoshida-dev/OpenCVUtility/releases/download/v0.0.1/opencv_utility-0.0.1.tar.gz", hash = "sha256:f0677018fe2560fd127feb8fd09d70c011975a776b0081f69c3f6aa10b043a1f" }
+wheels = [
+    { url = "https://github.com/ry-yoshida-dev/OpenCVUtility/releases/download/v0.0.1/opencv_utility-0.0.1-py3-none-any.whl", hash = "sha256:2d4ced99a517a10acfdac7a0ceaee3c7740d97797952d630ed54b157bc731bd6" },
 ]
 
 [[package]]
@@ -428,7 +433,7 @@ wheels = [
 
 [[package]]
 name = "projective"
-version = "0.0.1"
+version = "0.0.2"
 source = { editable = "." }
 dependencies = [
     { name = "array-type" },
@@ -450,7 +455,7 @@ requires-dist = [
     { name = "array-type", specifier = ">=0.1.0", index = "https://ry-yoshida-dev.github.io/python-index/simple/" },
     { name = "numpy", specifier = ">=2.2" },
     { name = "opencv-contrib-python", specifier = ">=4.5.1" },
-    { name = "opencv-utility", git = "https://github.com/ry-yoshida-dev/OpenCVUtility.git" },
+    { name = "opencv-utility", specifier = ">=0.0.1", index = "https://ry-yoshida-dev.github.io/python-index/simple/" },
 ]
 
 [package.metadata.requires-dev]

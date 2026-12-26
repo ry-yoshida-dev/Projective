@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "projective"
-version = "0.0.1"
+version = "0.0.2"
 authors = [
   { name="Ryuto Yoshida"},
 ]
@@ -22,7 +22,7 @@ classifiers = [
 dependencies = [
     "numpy>=2.2",
     "opencv-contrib-python>=4.5.1",
-    "opencv-utility @ git+https://github.com/ry-yoshida-dev/OpenCVUtility.git",
+    "opencv-utility>=0.0.1",
     "array-type>=0.1.0",
 ]
 
@@ -54,7 +54,7 @@ pythonpath = ["src"]
 
 [tool.uv]
 exclude-newer = "7 days"
-exclude-newer-package = {array-type = false}
+exclude-newer-package = {array-type = false,opencv-utility = false}
 
 [[tool.uv.index]]
 name = "ry-yoshida-dev"
@@ -62,6 +62,7 @@ url = "https://ry-yoshida-dev.github.io/python-index/simple/"
 
 [tool.uv.sources]
 array-type = {index = "ry-yoshida-dev"}
+opencv-utility = {index = "ry-yoshida-dev"}
 
 [tool.basedpyright]
 # PerspectiveMatrix.from_points and transform_type tie the matrix classes to
