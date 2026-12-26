@@ -17,7 +17,8 @@ class AffineMatrix(PerspectiveMatrix):
     Affine transformation matrix [[a, b, tx], [c, d, ty]].
 
     Estimation fits a partial affine (similarity) transform with
-    ``cv2.estimateAffinePartial2D``, which has 4 degrees of freedom.
+    ``cv2.estimateAffinePartial2D``, which has 4 degrees of freedom
+    and supports only ``RANSAC`` and ``LMEDS``.
 
     Attributes
     ----------
@@ -27,6 +28,12 @@ class AffineMatrix(PerspectiveMatrix):
 
     expected_shape: ClassVar[tuple[int, int]] = (2, 3)
     minimum_point_count: ClassVar[int] = 2
+    supported_outlier_filtering_flags: ClassVar[
+        tuple[OpenCVOutlierFilteringFlag, ...]
+    ] = (
+        OpenCVOutlierFilteringFlag.RANSAC,
+        OpenCVOutlierFilteringFlag.LMEDS,
+    )
 
     @property
     @override

@@ -32,6 +32,19 @@ class HomographyMatrix(PerspectiveMatrix):
 
     expected_shape: ClassVar[tuple[int, int]] = (3, 3)
     minimum_point_count: ClassVar[int] = 4
+    supported_outlier_filtering_flags: ClassVar[
+        tuple[OpenCVOutlierFilteringFlag, ...]
+    ] = (
+        OpenCVOutlierFilteringFlag.RANSAC,
+        OpenCVOutlierFilteringFlag.LMEDS,
+        OpenCVOutlierFilteringFlag.RHO,
+        OpenCVOutlierFilteringFlag.MAGSAC,
+        OpenCVOutlierFilteringFlag.USAC_DEFAULT,
+        OpenCVOutlierFilteringFlag.USAC_PARALLEL,
+        OpenCVOutlierFilteringFlag.USAC_FAST,
+        OpenCVOutlierFilteringFlag.USAC_ACCURATE,
+        OpenCVOutlierFilteringFlag.USAC_PROSAC,
+    )
 
     @property
     @override

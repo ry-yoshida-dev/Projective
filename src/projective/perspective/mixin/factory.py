@@ -20,6 +20,7 @@ class PerspectiveFactoryMixin(PerspectiveTransformMixin, ABC):
     """Create matrices as the identity or by estimating them from point pairs."""
 
     minimum_point_count: ClassVar[int]
+    supported_outlier_filtering_flags: ClassVar[tuple[OpenCVOutlierFilteringFlag, ...]]
 
     @classmethod
     @abstractmethod
@@ -58,7 +59,8 @@ class PerspectiveFactoryMixin(PerspectiveTransformMixin, ABC):
         transform_type : PerspectiveTransformationMethod
             Affine or homography estimation.
         outlier_filtering_flag : OpenCVOutlierFilteringFlag
-            Outlier filtering method passed to OpenCV.
+            Outlier filtering method passed to OpenCV, one of the matrix class's
+            ``supported_outlier_filtering_flags``.
         ransac_th : float
             RANSAC reprojection threshold.
 
@@ -70,7 +72,8 @@ class PerspectiveFactoryMixin(PerspectiveTransformMixin, ABC):
         Raises
         ------
         ValueError
-            If the points are invalid for the requested estimator.
+            If the points are invalid for the requested estimator, or it does not
+            support ``outlier_filtering_flag``.
         EstimationError
             If OpenCV cannot estimate a matrix from the points.
         """
@@ -111,7 +114,8 @@ class PerspectiveFactoryMixin(PerspectiveTransformMixin, ABC):
         destination_points : FloatArray
             Destination points (n, 2).
         outlier_filtering_flag : OpenCVOutlierFilteringFlag
-            Outlier filtering method passed to OpenCV.
+            Outlier filtering method passed to OpenCV, one of the matrix class's
+            ``supported_outlier_filtering_flags``.
         ransac_th : float
             RANSAC reprojection threshold.
 
@@ -123,7 +127,8 @@ class PerspectiveFactoryMixin(PerspectiveTransformMixin, ABC):
         Raises
         ------
         ValueError
-            If the points are not (n, 2), differ in shape, or are too few.
+            If the points are not (n, 2), differ in shape, or are too few, or the
+            estimator does not support ``outlier_filtering_flag``.
         EstimationError
             If OpenCV cannot estimate a matrix from the points, e.g. collinear points.
         """
@@ -138,6 +143,13 @@ class PerspectiveFactoryMixin(PerspectiveTransformMixin, ABC):
         if origin_points.shape[0] < cls.minimum_point_count:
             raise ValueError(
                 f"At least {cls.minimum_point_count} point pairs are required, got {origin_points.shape[0]}"
+            )
+        if outlier_filtering_flag not in cls.supported_outlier_filtering_flags:
+            supported_names = ", ".join(
+                flag.name for flag in cls.supported_outlier_filtering_flags
+            )
+            raise ValueError(
+                f"{cls.__name__} estimation supports only {supported_names}, got {outlier_filtering_flag.name}"
             )
 
         matrix, mask = cls._estimate(
