@@ -8,7 +8,11 @@ import numpy as np
 import pytest
 from array_type import FloatArray
 
-from projective import EssentialMatrix, FundamentalMatrix
+from projective import (
+    EssentialMatrix,
+    FundamentalMatrix,
+    OpenCVOutlierFilteringFlag,
+)
 
 _EPIPOLAR_TOLERANCE: float = 1e-3
 
@@ -65,6 +69,16 @@ def test_essential_matrix_satisfies_epipolar_constraint(
     residuals = np.diagonal(normalized2 @ essential.value @ normalized1.T)
     assert mask.shape == (stereo_scene.points1.shape[0], 1)
     assert np.max(np.abs(residuals)) < _EPIPOLAR_TOLERANCE
+
+
+def test_essential_matrix_rejects_rho(stereo_scene: StereoScene) -> None:
+    with pytest.raises(ValueError, match="RHO"):
+        _ = EssentialMatrix.from_points(
+            stereo_scene.points1,
+            stereo_scene.points2,
+            stereo_scene.intrinsic_matrix,
+            outlier_filtering_flag=OpenCVOutlierFilteringFlag.RHO,
+        )
 
 
 def test_fundamental_matrix_satisfies_epipolar_constraint(

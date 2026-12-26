@@ -53,7 +53,8 @@ class EssentialMatrix:
         intrinsic_matrix: FloatArray
             Intrinsic matrix.
         outlier_filtering_flag: OpenCVOutlierFilteringFlag
-            Robust estimation method passed to ``cv2.findEssentialMat``.
+            Robust estimation method passed to ``cv2.findEssentialMat``, which has
+            no ``RHO``, ``SEVEN_POINT``, or ``EIGHT_POINT``.
         prob: float
             Confidence level for RANSAC / LMedS methods.
         threshold: float
@@ -68,7 +69,8 @@ class EssentialMatrix:
         Raises
         ------
         ValueError
-            If the points or the intrinsic matrix have invalid shapes.
+            If the points or the intrinsic matrix have invalid shapes, or
+            ``cv2.findEssentialMat`` does not support ``outlier_filtering_flag``.
         EstimationError
             If OpenCV cannot estimate an essential matrix from the points.
         """
@@ -80,6 +82,9 @@ class EssentialMatrix:
             )
         if intrinsic_matrix.shape != (3, 3):
             raise ValueError("Intrinsic matrix must be a 3x3 matrix")
+        if outlier_filtering_flag is OpenCVOutlierFilteringFlag.RHO:
+            # cv2.findEssentialMat raises no error for RHO and runs LMEDS instead.
+            raise ValueError("RHO is not supported for essential matrix estimation")
 
         E, e_mask = cast(
             tuple[FloatArray | None, MaskArray | None],
