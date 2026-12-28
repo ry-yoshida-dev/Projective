@@ -22,7 +22,7 @@ classifiers = [
 dependencies = [
     "numpy>=2.2",
     "opencv-contrib-python>=4.5.1",
-    "opencv-utility>=0.0.1",
+    "opencv-utility>=0.0.2",
     "array-type>=0.1.0",
 ]
 
