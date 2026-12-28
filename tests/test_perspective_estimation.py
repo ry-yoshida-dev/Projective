@@ -10,11 +10,20 @@ from projective import (
     AffineMatrix,
     EstimationError,
     HomographyMatrix,
+    OpenCVOutlierFilteringFlag,
     PerspectiveMatrix,
     PerspectiveTransformationMethod,
 )
 
 _MATRIX_TOLERANCE: float = 1e-4
+_AFFINE_FLAGS: list[OpenCVOutlierFilteringFlag] = [
+    OpenCVOutlierFilteringFlag.RANSAC,
+    OpenCVOutlierFilteringFlag.LMEDS,
+]
+_FUNDAMENTAL_MATRIX_ONLY_FLAGS: list[OpenCVOutlierFilteringFlag] = [
+    OpenCVOutlierFilteringFlag.SEVEN_POINT,
+    OpenCVOutlierFilteringFlag.EIGHT_POINT,
+]
 
 
 @pytest.fixture
@@ -68,6 +77,56 @@ def test_affine_accepts_two_points() -> None:
     np.testing.assert_allclose(
         matrix.value, [[2.0, 0.0, 1.0], [0.0, 2.0, 1.0]], atol=_MATRIX_TOLERANCE
     )
+
+
+@pytest.mark.parametrize("flag", _AFFINE_FLAGS)
+def test_affine_estimates_with_supported_methods(
+    grid_points: FloatArray, flag: OpenCVOutlierFilteringFlag
+) -> None:
+    matrix, _ = AffineMatrix.create_from_points(grid_points, grid_points * 2, flag)
+    np.testing.assert_allclose(
+        matrix.value, [[2.0, 0.0, 0.0], [0.0, 2.0, 0.0]], atol=_MATRIX_TOLERANCE
+    )
+
+
+@pytest.mark.parametrize(
+    "flag", [flag for flag in OpenCVOutlierFilteringFlag if flag not in _AFFINE_FLAGS]
+)
+def test_affine_rejects_unsupported_methods(
+    grid_points: FloatArray, flag: OpenCVOutlierFilteringFlag
+) -> None:
+    with pytest.raises(ValueError, match=f"RANSAC, LMEDS, got {flag.name}"):
+        _ = PerspectiveMatrix.from_points(
+            grid_points,
+            grid_points * 2,
+            transform_type=PerspectiveTransformationMethod.AFFINE,
+            outlier_filtering_flag=flag,
+        )
+
+
+@pytest.mark.parametrize(
+    "flag",
+    [
+        flag
+        for flag in OpenCVOutlierFilteringFlag
+        if flag not in _FUNDAMENTAL_MATRIX_ONLY_FLAGS
+    ],
+)
+def test_homography_estimates_with_supported_methods(
+    grid_points: FloatArray, flag: OpenCVOutlierFilteringFlag
+) -> None:
+    matrix, _ = HomographyMatrix.create_from_points(grid_points, grid_points * 2, flag)
+    np.testing.assert_allclose(
+        matrix.value, np.diag([2.0, 2.0, 1.0]), atol=_MATRIX_TOLERANCE
+    )
+
+
+@pytest.mark.parametrize("flag", _FUNDAMENTAL_MATRIX_ONLY_FLAGS)
+def test_homography_rejects_fundamental_matrix_methods(
+    grid_points: FloatArray, flag: OpenCVOutlierFilteringFlag
+) -> None:
+    with pytest.raises(ValueError, match=f"supports only RANSAC.*got {flag.name}"):
+        _ = HomographyMatrix.create_from_points(grid_points, grid_points * 2, flag)
 
 
 def test_homography_rejects_three_points() -> None:
