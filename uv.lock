@@ -7,7 +7,7 @@ resolution-markers = [
 ]
 
 [options]
-exclude-newer = "2026-12-21T07:44:43.421978Z"
+exclude-newer = "2026-12-21T07:50:10.881113Z"
 exclude-newer-span = "P7D"
 
 [options.exclude-newer-package]
@@ -433,7 +433,7 @@ wheels = [
 
 [[package]]
 name = "projective"
-version = "0.0.2"
+version = "0.0.3"
 source = { editable = "." }
 dependencies = [
     { name = "array-type" },
