@@ -167,3 +167,30 @@ def test_from_points_dispatches_on_transform_type(
         grid_points, grid_points * 2, transform_type=transform_type
     )
     assert type(matrix) is expected_class
+
+
+@pytest.mark.parametrize("matrix_class", [AffineMatrix, HomographyMatrix])
+def test_estimation_keeps_precision_at_map_coordinates(
+    grid_points: FloatArray, matrix_class: type[AffineMatrix] | type[HomographyMatrix]
+) -> None:
+    offset = np.array([500_000.0, 4_000_000.0])
+    linear = np.array([[1.2, -0.3], [0.3, 1.2]])
+    origin = grid_points + offset
+    destination = grid_points @ linear.T + offset
+    destination[0] += 30.0
+    matrix, mask = matrix_class.create_from_points(origin, destination)
+    np.testing.assert_array_equal(mask.ravel(), [0] + [1] * (len(origin) - 1))
+    np.testing.assert_allclose(
+        matrix.projective_transformation(origin[1:]), destination[1:], atol=1e-4
+    )
+
+
+def test_non_finite_pair_is_an_outlier(grid_points: FloatArray) -> None:
+    origin = grid_points.copy()
+    origin[3] = np.nan
+    matrix, mask = HomographyMatrix.create_from_points(origin, grid_points * 2)
+    assert mask.item(3) == 0
+    assert np.count_nonzero(mask) == len(origin) - 1
+    np.testing.assert_allclose(
+        matrix.value, np.diag([2.0, 2.0, 1.0]), atol=_MATRIX_TOLERANCE
+    )
