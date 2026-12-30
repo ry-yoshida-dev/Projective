@@ -10,6 +10,7 @@ from array_type import FloatArray
 
 from projective import (
     EssentialMatrix,
+    EstimationError,
     FundamentalMatrix,
     OpenCVOutlierFilteringFlag,
 )
@@ -103,4 +104,40 @@ def test_fundamental_matrix_rejects_too_few_points(stereo_scene: StereoScene) ->
     with pytest.raises(ValueError, match="At least 8"):
         _ = FundamentalMatrix.from_points(
             stereo_scene.points1[:7], stereo_scene.points2[:7]
+        )
+
+
+def test_ambiguous_five_point_solutions_raise_estimation_error(
+    stereo_scene: StereoScene,
+) -> None:
+    with pytest.raises(EstimationError, match="essential matrices fit the 5 points"):
+        _ = EssentialMatrix.from_points(
+            stereo_scene.points1[:5],
+            stereo_scene.points2[:5],
+            stereo_scene.intrinsic_matrix,
+        )
+
+
+def test_essential_matrix_accepts_opencv_point_layout(
+    stereo_scene: StereoScene,
+) -> None:
+    expected, _ = EssentialMatrix.from_points(
+        stereo_scene.points1, stereo_scene.points2, stereo_scene.intrinsic_matrix
+    )
+    actual, _ = EssentialMatrix.from_points(
+        stereo_scene.points1[:, np.newaxis, :],
+        stereo_scene.points2[:, np.newaxis, :],
+        stereo_scene.intrinsic_matrix,
+    )
+    np.testing.assert_allclose(actual.value, expected.value)
+
+
+def test_essential_matrix_rejects_homogeneous_points(
+    stereo_scene: StereoScene,
+) -> None:
+    with pytest.raises(ValueError, match=r"shape \(N, 2\)"):
+        _ = EssentialMatrix.from_points(
+            _homogeneous(stereo_scene.points1),
+            _homogeneous(stereo_scene.points2),
+            stereo_scene.intrinsic_matrix,
         )

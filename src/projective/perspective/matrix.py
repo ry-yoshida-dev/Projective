@@ -12,6 +12,9 @@ from ..read_only import read_only_copy
 from .method import PerspectiveTransformationMethod
 from .mixin import PerspectiveFactoryMixin, PerspectiveProjectiveMixin
 
+_PERSPECTIVE_TOLERANCE: float = 1e-8
+"""Ratio to the largest entry of the last row up to which a perspective component counts as zero."""
+
 
 @dataclass(frozen=True)
 class PerspectiveMatrix(PerspectiveFactoryMixin, PerspectiveProjectiveMixin, ABC):
@@ -152,12 +155,16 @@ class PerspectiveMatrix(PerspectiveFactoryMixin, PerspectiveProjectiveMixin, ABC
         """
         Return True if the perspective components H[2, 0] or H[2, 1] are non-zero.
 
+        They are compared with the largest entry of the last row, because the matrix
+        represents the same transformation at any scale.
+
         Returns
         -------
         bool
             True if the transformation is not affine.
         """
-        return not np.allclose(self.homogeneous[2, :2], 0)
+        x, y, w = (abs(self.homogeneous.item(2, column)) for column in range(3))
+        return max(x, y) > _PERSPECTIVE_TOLERANCE * max(x, y, w)
 
     @override
     def __repr__(self) -> str:

@@ -8,6 +8,8 @@ from typing import Self, cast
 import numpy as np
 from array_type import FloatArray
 
+from ...read_only import read_only_copy
+
 
 class PerspectiveTransformMixin(ABC):
     """
@@ -117,14 +119,14 @@ class PerspectiveTransformMixin(ABC):
     @cached_property
     def inverse(self) -> FloatArray:
         """
-        Return the inverse of the homogeneous matrix.
+        Return the inverse of the homogeneous matrix, computed once and read-only.
 
         Returns
         -------
         FloatArray
             Inverse matrix with shape (3, 3).
         """
-        return np.linalg.inv(self.homogeneous).astype(np.float64)
+        return read_only_copy(np.linalg.inv(self.homogeneous).astype(np.float64))
 
     @property
     def _normalized_homogeneous(self) -> FloatArray:

@@ -47,14 +47,15 @@ class EssentialMatrix:
         Parameters
         ----------
         points1: FloatArray
-            Points in the first image.
+            Points in the first image, with shape (N, 2) or (N, 1, 2), N >= 5.
         points2: FloatArray
-            Points in the second image.
+            Points in the second image, with the shape of ``points1``.
         intrinsic_matrix: FloatArray
             Intrinsic matrix.
         outlier_filtering_flag: OpenCVOutlierFilteringFlag
             Robust estimation method passed to ``cv2.findEssentialMat``, which has
-            no ``RHO``, ``SEVEN_POINT``, or ``EIGHT_POINT``.
+            no ``RHO``, ``SEVEN_POINT``, or ``EIGHT_POINT``. ``USAC_PROSAC`` needs the
+            pairs sorted from the best match to the worst.
         prob: float
             Confidence level for RANSAC / LMedS methods.
         threshold: float
@@ -72,10 +73,16 @@ class EssentialMatrix:
             If the points or the intrinsic matrix have invalid shapes, or
             ``cv2.findEssentialMat`` does not support ``outlier_filtering_flag``.
         EstimationError
-            If OpenCV cannot estimate an essential matrix from the points.
+            If OpenCV cannot estimate an essential matrix from the points, or finds
+            several that fit equally well, as ``RANSAC`` and ``LMEDS`` usually do for
+            exactly 5 points.
         """
         if points1.shape != points2.shape:
             raise ValueError("Points1 and points2 must have the same shape")
+        if points1.ndim not in (2, 3) or points1.shape[-1] != 2:
+            raise ValueError(
+                f"Points must have shape (N, 2) or (N, 1, 2), got {points1.shape}"
+            )
         if points1.shape[0] < 5:
             raise ValueError(
                 "At least 5 points are required to estimate an essential matrix"
@@ -99,4 +106,9 @@ class EssentialMatrix:
         )
         if E is None or e_mask is None:
             raise EstimationError("cv2.findEssentialMat could not estimate a matrix")
+        if E.shape != (3, 3):
+            # The five-point solutions come stacked as one matrix of 3-row blocks.
+            raise EstimationError(
+                f"{len(E) // 3} essential matrices fit the {len(points1)} points; more points are needed to choose one"
+            )
         return cls(value=E), e_mask

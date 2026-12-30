@@ -61,3 +61,9 @@ def test_cached_inverse_stays_valid_after_input_changes() -> None:
     _ = homography.inverse
     value[0, 2] = 5.0
     np.testing.assert_array_equal(homography.inverse, np.eye(3))
+
+
+def test_cached_inverse_is_read_only() -> None:
+    homography = HomographyMatrix(value=np.eye(3))
+    with pytest.raises(ValueError, match="read-only"):
+        homography.inverse[0, 0] = 42.0

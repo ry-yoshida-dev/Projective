@@ -49,9 +49,13 @@ class FundamentalMatrix:
         points2: FloatArray
             Array of shape (N, 2) containing the coordinates of points in the second image.
         outlier_filtering_flag: OpenCVOutlierFilteringFlag
-            Estimation method passed to ``cv2.findFundamentalMat``.
+            Estimation method passed to ``cv2.findFundamentalMat``, which has no
+            ``RHO``. OpenCV runs ``LMEDS`` for ``SEVEN_POINT``, and for ``RANSAC``
+            with fewer than 15 pairs. ``EIGHT_POINT`` fits every pair, outliers
+            included. ``USAC_PROSAC`` needs the pairs sorted from the best match to
+            the worst.
         ransac_th: float
-            RANSAC reprojection threshold (pixels).
+            RANSAC reprojection threshold (pixels), which ``LMEDS`` ignores.
 
         Returns
         -------
@@ -60,7 +64,8 @@ class FundamentalMatrix:
         Raises
         ------
         ValueError
-            If the points are not (N, 2), differ in shape, or are fewer than 8.
+            If the points are not (N, 2), differ in shape, or are fewer than 8, or
+            ``outlier_filtering_flag`` is ``RHO``.
         EstimationError
             If OpenCV cannot estimate a fundamental matrix from the points.
         """

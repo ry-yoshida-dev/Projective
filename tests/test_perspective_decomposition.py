@@ -84,3 +84,11 @@ def test_has_perspective() -> None:
 def test_repr_shows_shape_and_type() -> None:
     expected = "HomographyMatrix(value.shape=(3, 3), transform_type=PerspectiveTransformationMethod.HOMOGRAPHY)"
     assert repr(HomographyMatrix.create_identity_matrix()) == expected
+
+
+@pytest.mark.parametrize("scale", [1.0, 1e-6, -1e6])
+def test_has_perspective_does_not_depend_on_the_matrix_scale(scale: float) -> None:
+    perspective = np.array([[1.0, 0.0, 5.0], [0.0, 1.0, 3.0], [1e-4, 0.0, 1.0]])
+    affine = np.array([[1.0, 0.0, 5.0], [0.0, 1.0, 3.0], [1e-12, 0.0, 1.0]])
+    assert HomographyMatrix(value=scale * perspective).has_perspective
+    assert not HomographyMatrix(value=scale * affine).has_perspective
