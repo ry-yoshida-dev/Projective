@@ -63,7 +63,13 @@ def test_cached_inverse_stays_valid_after_input_changes() -> None:
     np.testing.assert_array_equal(homography.inverse, np.eye(3))
 
 
-def test_cached_inverse_is_read_only() -> None:
-    homography = HomographyMatrix(value=np.eye(3))
-    with pytest.raises(ValueError, match="read-only"):
-        homography.inverse[0, 0] = 42.0
+def test_changing_the_inverse_does_not_change_the_transformation() -> None:
+    homography = HomographyMatrix(value=2.0 * np.eye(3))
+    inverse = homography.inverse
+    inverse /= inverse.item(2, 2)
+    np.testing.assert_array_equal(inverse, np.eye(3))
+    points = np.array([[2.0, 4.0]])
+    homography.inverse[0, 0] = 42.0
+    np.testing.assert_array_equal(
+        homography.projective_transformation(points, is_inverse=True), points
+    )

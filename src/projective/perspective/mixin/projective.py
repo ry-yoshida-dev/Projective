@@ -54,7 +54,7 @@ class PerspectiveProjectiveMixin(PerspectiveTransformMixin, ABC):
             if points.shape[1] == 2
             else points
         )
-        matrix = self.inverse if is_inverse else self.homogeneous
+        matrix = self._inverse if is_inverse else self.homogeneous
         transformed = homogeneous_points @ matrix.T
 
         numerator = np.delete(transformed, up_axis_index, axis=1)

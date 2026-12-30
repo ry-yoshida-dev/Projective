@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from typing import TYPE_CHECKING, ClassVar, Self
+from typing import TYPE_CHECKING, ClassVar, Self, cast
 
 import numpy as np
 from array_type import FloatArray
@@ -170,10 +170,12 @@ class PerspectiveFactoryMixin(PerspectiveTransformMixin, ABC):
             raise EstimationError(
                 f"OpenCV could not estimate {cls.__name__} from the points"
             )
-        to_centered, from_centered = np.eye(3), np.eye(3)
-        to_centered[:2, 2] = -origin_center
-        from_centered[:2, 2] = destination_center
-        homogeneous = from_centered @ cls._from_value(matrix).homogeneous @ to_centered
+        # Moving the origins back multiplies by a translation on each side.
+        homogeneous = np.array(cls._from_value(matrix).homogeneous)
+        homogeneous[:, 2] -= homogeneous[:, :2] @ origin_center
+        homogeneous[:2] += np.outer(
+            destination_center, cast(FloatArray, homogeneous[2])
+        )
         scale = homogeneous.item(2, 2)
         return cls.from_homogeneous(
             homogeneous / scale if scale != 0 else homogeneous
@@ -181,8 +183,7 @@ class PerspectiveFactoryMixin(PerspectiveTransformMixin, ABC):
 
     @staticmethod
     def _center(points: FloatArray) -> FloatArray:
-        """Return the median of the finite points rounded to integers, which keeps integer points exact."""
-        finite_points = points[np.isfinite(points).all(axis=1)]
-        if len(finite_points) == 0:
-            return np.zeros(2)
-        return np.round(np.median(finite_points, axis=0)).astype(np.float64)
+        """Return a median of the points rounded to integers, which keeps integer points exact."""
+        middle_row = len(points) // 2
+        middle = cast(FloatArray, np.partition(points, middle_row, axis=0)[middle_row])
+        return np.round(np.where(np.isfinite(middle), middle, 0.0)).astype(np.float64)
