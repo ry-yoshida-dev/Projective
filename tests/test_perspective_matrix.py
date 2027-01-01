@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 
+import cv2
 import numpy as np
 import pytest
 
@@ -127,3 +128,19 @@ def test_scale_correction_rejects_invalid_scale(
 ) -> None:
     with pytest.raises(ValueError, match="Scale"):
         _ = matrix.scale_correction(scale)
+
+
+def test_methods_name_their_class_and_opencv_motion() -> None:
+    affine = PerspectiveTransformationMethod.AFFINE
+    homography = PerspectiveTransformationMethod.HOMOGRAPHY
+    assert affine.perspective_class is AffineMatrix
+    assert affine.to_cv2_motion_type == cv2.MOTION_AFFINE
+    assert homography.perspective_class is HomographyMatrix
+    assert homography.to_cv2_motion_type == cv2.MOTION_HOMOGRAPHY
+
+
+def test_conversions_reject_other_shapes() -> None:
+    with pytest.raises(ValueError, match=r"shape \(3, 3\)"):
+        _ = AffineMatrix.from_homogeneous(np.eye(2, 3))
+    with pytest.raises(ValueError, match="3x3"):
+        _ = HomographyMatrix.from_unnormalized_value(np.eye(2, 3))

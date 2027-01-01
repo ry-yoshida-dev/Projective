@@ -92,3 +92,17 @@ def test_has_perspective_does_not_depend_on_the_matrix_scale(scale: float) -> No
     affine = np.array([[1.0, 0.0, 5.0], [0.0, 1.0, 3.0], [1e-12, 0.0, 1.0]])
     assert HomographyMatrix(value=scale * perspective).has_perspective
     assert not HomographyMatrix(value=scale * affine).has_perspective
+
+
+@pytest.mark.parametrize("angle", [math.pi / 2, -math.pi / 2, math.pi, 2.5])
+def test_rotation_covers_the_full_circle(angle: float) -> None:
+    linear = np.array([[np.cos(angle), -np.sin(angle)], [np.sin(angle), np.cos(angle)]])
+    affine, _ = _affine_and_homography(np.round(linear, 12), np.zeros(2))
+    assert math.isclose(affine.rotation, angle, abs_tol=1e-9)
+
+
+def test_perspective_in_either_direction_counts() -> None:
+    for column in range(2):
+        value = np.eye(3)
+        value[2, column] = -1e-3
+        assert HomographyMatrix(value=value).has_perspective
