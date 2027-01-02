@@ -117,13 +117,19 @@ class PerspectiveTransformMixin(ABC):
     @cached_property
     def inverse(self) -> FloatArray:
         """
-        Return the inverse of the homogeneous matrix.
+        Return the inverse of the homogeneous matrix, computed once.
+
+        Changing the returned array does not change what the matrix transforms.
 
         Returns
         -------
         FloatArray
             Inverse matrix with shape (3, 3).
         """
+        return self._inverse.copy()
+
+    @cached_property
+    def _inverse(self) -> FloatArray:
         return np.linalg.inv(self.homogeneous).astype(np.float64)
 
     @property

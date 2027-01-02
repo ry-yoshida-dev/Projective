@@ -61,3 +61,15 @@ def test_cached_inverse_stays_valid_after_input_changes() -> None:
     _ = homography.inverse
     value[0, 2] = 5.0
     np.testing.assert_array_equal(homography.inverse, np.eye(3))
+
+
+def test_changing_the_inverse_does_not_change_the_transformation() -> None:
+    homography = HomographyMatrix(value=2.0 * np.eye(3))
+    inverse = homography.inverse
+    inverse /= inverse.item(2, 2)
+    np.testing.assert_array_equal(inverse, np.eye(3))
+    points = np.array([[2.0, 4.0]])
+    homography.inverse[0, 0] = 42.0
+    np.testing.assert_array_equal(
+        homography.projective_transformation(points, is_inverse=True), points
+    )

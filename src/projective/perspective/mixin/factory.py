@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from typing import TYPE_CHECKING, ClassVar, Self
+from typing import TYPE_CHECKING, ClassVar, Self, cast
 
 import numpy as np
 from array_type import FloatArray
@@ -36,7 +36,7 @@ class PerspectiveFactoryMixin(PerspectiveTransformMixin, ABC):
         outlier_filtering_flag: OpenCVOutlierFilteringFlag,
         ransac_th: float,
     ) -> tuple[FloatArray | None, MaskArray | None]:
-        """Run the OpenCV estimator on validated float32 points."""
+        """Run the OpenCV estimator on validated float32 points relative to their middle."""
 
     @classmethod
     def from_points(
@@ -60,7 +60,9 @@ class PerspectiveFactoryMixin(PerspectiveTransformMixin, ABC):
             Affine or homography estimation.
         outlier_filtering_flag : OpenCVOutlierFilteringFlag
             Outlier filtering method passed to OpenCV, one of the matrix class's
-            ``supported_outlier_filtering_flags``.
+            ``supported_outlier_filtering_flags``. ``RHO`` and ``USAC_PROSAC`` sample
+            the first pairs first, so they need the pairs sorted from the best match
+            to the worst.
         ransac_th : float
             RANSAC reprojection threshold.
 
@@ -115,7 +117,9 @@ class PerspectiveFactoryMixin(PerspectiveTransformMixin, ABC):
             Destination points (n, 2).
         outlier_filtering_flag : OpenCVOutlierFilteringFlag
             Outlier filtering method passed to OpenCV, one of the matrix class's
-            ``supported_outlier_filtering_flags``.
+            ``supported_outlier_filtering_flags``. ``RHO`` and ``USAC_PROSAC`` sample
+            the first pairs first, so they need the pairs sorted from the best match
+            to the worst.
         ransac_th : float
             RANSAC reprojection threshold.
 
@@ -152,9 +156,13 @@ class PerspectiveFactoryMixin(PerspectiveTransformMixin, ABC):
                 f"{cls.__name__} estimation supports only {supported_names}, got {outlier_filtering_flag.name}"
             )
 
+        # OpenCV estimates in float32, which cannot resolve pixels or meters at map
+        # coordinates, so it gets coordinates relative to the middle of the points.
+        origin_center = cls._center(origin_points)
+        destination_center = cls._center(destination_points)
         matrix, mask = cls._estimate(
-            np.asarray(origin_points, dtype=np.float32),
-            np.asarray(destination_points, dtype=np.float32),
+            np.asarray(origin_points - origin_center, dtype=np.float32),
+            np.asarray(destination_points - destination_center, dtype=np.float32),
             outlier_filtering_flag,
             ransac_th,
         )
@@ -162,4 +170,20 @@ class PerspectiveFactoryMixin(PerspectiveTransformMixin, ABC):
             raise EstimationError(
                 f"OpenCV could not estimate {cls.__name__} from the points"
             )
-        return cls._from_value(matrix), mask
+        # Moving the origins back multiplies by a translation on each side.
+        homogeneous = np.array(cls._from_value(matrix).homogeneous)
+        homogeneous[:, 2] -= homogeneous[:, :2] @ origin_center
+        homogeneous[:2] += np.outer(
+            destination_center, cast(FloatArray, homogeneous[2])
+        )
+        scale = homogeneous.item(2, 2)
+        return cls.from_homogeneous(
+            homogeneous / scale if scale != 0 else homogeneous
+        ), mask
+
+    @staticmethod
+    def _center(points: FloatArray) -> FloatArray:
+        """Return a median of the points rounded to integers, which keeps integer points exact."""
+        middle_row = len(points) // 2
+        middle = cast(FloatArray, np.partition(points, middle_row, axis=0)[middle_row])
+        return np.round(np.where(np.isfinite(middle), middle, 0.0)).astype(np.float64)
